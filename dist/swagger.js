@@ -14,7 +14,7 @@ const options = {
             description: 'API documentation using Swagger UI',
         },
     },
-    apis: ['./src/index.ts'], // <-- Path to the files with API docs
+    apis: ["./src/**/*.ts", "./dist/**/*.js"],
 };
 const swaggerSpec = (0, swagger_jsdoc_1.default)(options);
 exports.default = swaggerSpec;

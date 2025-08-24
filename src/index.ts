@@ -15,12 +15,28 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Test backend
+/**
+ * @swagger
+ * /:
+ *   get:
+ *     summary: Test backend
+ *     responses:
+ *       200:
+ *         description: Backend is running
+ */
 app.get("/", (req: Request, res: Response) => {
   res.send("Backend (TypeScript + MySQL) is running 🚀");
 });
 
-// Test DB connection
+/**
+ * @swagger
+ * /db-test:
+ *   get:
+ *     summary: Test DB connection
+ *     responses:
+ *       200:
+ *         description: Returns a DB test result
+ */
 app.get("/db-test", async (req: Request, res: Response) => {
   try {
     const [rows] = await pool.query("SELECT 1 + 1 AS result");
@@ -31,7 +47,28 @@ app.get("/db-test", async (req: Request, res: Response) => {
   }
 });
 
-// Create new user
+/**
+ * @swagger
+ * /api/users:
+ *   post:
+ *     summary: Create a new user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: User created
+ */
 app.post("/api/users", async (req: Request, res: Response) => {
   try {
     const { name, email, password } = req.body;
@@ -48,7 +85,15 @@ app.post("/api/users", async (req: Request, res: Response) => {
   }
 });
 
-// Get all users
+/**
+ * @swagger
+ * /api/users:
+ *   get:
+ *     summary: Get all users
+ *     responses:
+ *       200:
+ *         description: List of users
+ */
 app.get("/api/users", async (req: Request, res: Response) => {
   try {
     const [rows] = await pool.query("SELECT * FROM users");
@@ -59,7 +104,23 @@ app.get("/api/users", async (req: Request, res: Response) => {
   }
 });
 
-// Get user by ID
+/**
+ * @swagger
+ * /api/users/{id}:
+ *   get:
+ *     summary: Get user by ID
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: A user object
+ *       404:
+ *         description: User not found
+ */
 app.get("/api/users/:id", async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -76,7 +137,28 @@ app.get("/api/users/:id", async (req: Request, res: Response) => {
   }
 });
 
-// Login
+/**
+ * @swagger
+ * /api/login:
+ *   post:
+ *     summary: Login user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Login successful
+ *       401:
+ *         description: Invalid credentials
+ */
 app.post("/api/login", async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
@@ -98,4 +180,5 @@ app.post("/api/login", async (req: Request, res: Response) => {
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  console.log(`Swagger docs at http://localhost:${PORT}/api-docs`);
 });

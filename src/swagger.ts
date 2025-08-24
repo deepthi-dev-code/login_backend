@@ -10,7 +10,7 @@ const options: swaggerJSDoc.Options = {
             description: 'API documentation using Swagger UI',
         },
     },
-    apis: ['./src/index.ts'], // <-- Path to the files with API docs
+apis: ["./src/**/*.ts", "./dist/**/*.js"],
 };
 
 const swaggerSpec = swaggerJSDoc(options);
