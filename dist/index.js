@@ -87,16 +87,22 @@ app.get("/db-test", (req, res) => __awaiter(void 0, void 0, void 0, function* ()
  */
 app.post("/api/users", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { username, email, password } = req.body;
-        // Check if user exists
-        const existing = yield db_1.default.query("SELECT * FROM users WHERE username = $1 OR email = $2", [username, email]);
+        const { name, email, password } = req.body;
+        // Check if user with same name or email exists
+        const existing = yield db_1.default.query("SELECT * FROM users WHERE name = $1 OR email = $2", [name, email]);
         if (existing.rows.length > 0) {
-            return res.status(409).json({ message: "Username or email already exists" });
+            return res.status(409).json({ message: "Name or email already exists" });
         }
-        const result = yield db_1.default.query("INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id", [username, email, password]);
+        // Insert user
+        const result = yield db_1.default.query("INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, created_at", [name, email, password]);
         res.status(201).json({
             message: "User created successfully",
-            user: { id: result.rows[0].id, username, email },
+            user: {
+                id: result.rows[0].id,
+                name,
+                email,
+                created_at: result.rows[0].created_at,
+            },
         });
     }
     catch (err) {
