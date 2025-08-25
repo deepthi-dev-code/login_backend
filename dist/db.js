@@ -3,15 +3,28 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const promise_1 = __importDefault(require("mysql2/promise"));
+const pg_1 = require("pg");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
-const pool = promise_1.default.createPool({
+const pool = new pg_1.Pool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    port: Number(process.env.DB_PORT) || 3306,
-    connectionLimit: 10,
+    port: Number(process.env.DB_PORT) || 5432,
+    ssl: {
+        rejectUnauthorized: false, // required for Render remote DB
+    },
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000, // 10 seconds for remote DB
+});
+// Test connection
+pool.on("connect", () => {
+    console.log("✅ Connected to PostgreSQL database with SSL");
+});
+pool.on("error", (err) => {
+    console.error("❌ Unexpected error on idle client", err);
+    process.exit(-1);
 });
 exports.default = pool;

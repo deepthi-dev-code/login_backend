@@ -35,20 +35,20 @@ app.use("/api-docs", swagger_ui_express_1.default.serve, swagger_ui_express_1.de
  *         description: Backend is running
  */
 app.get("/", (req, res) => {
-    res.send("Backend (TypeScript + MySQL) is running 🚀");
+    res.send("Backend (TypeScript + PostgreSQL) is running 🚀");
 });
 /**
  * @swagger
  * /db-test:
  *   get:
- *     summary: Test DB connection
+ *     summary: Test database connection
  *     responses:
  *       200:
- *         description: Returns a DB test result
+ *         description: Database connection successful
  */
 app.get("/db-test", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const [rows] = yield db_1.default.query("SELECT 1 + 1 AS result");
+        const { rows } = yield db_1.default.query("SELECT 1 + 1 AS result");
         res.json(rows);
     }
     catch (err) {
@@ -58,9 +58,16 @@ app.get("/db-test", (req, res) => __awaiter(void 0, void 0, void 0, function* ()
 }));
 /**
  * @swagger
+ * tags:
+ *   name: users
+ *   description: users management
+ */
+/**
+ * @swagger
  * /api/users:
  *   post:
- *     summary: Create a new user
+ *     summary: Create a new users
+ *     tags: [users]
  *     requestBody:
  *       required: true
  *       content:
@@ -76,18 +83,19 @@ app.get("/db-test", (req, res) => __awaiter(void 0, void 0, void 0, function* ()
  *                 type: string
  *     responses:
  *       201:
- *         description: User created
+ *         description: users created successfully
  */
 app.post("/api/users", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { name, email, password } = req.body;
-        const [result] = yield db_1.default.query("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", [name, email, password]);
-        res
-            .status(201)
-            .json({ message: "User created", user: { id: result.insertId, name, email } });
+        const result = yield db_1.default.query("INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id", [name, email, password]);
+        res.status(201).json({
+            message: "users created",
+            users: { id: result.rows[0].id, name, email },
+        });
     }
     catch (err) {
-        console.error("❌ Error inserting user:", err);
+        console.error("❌ Error inserting users:", err);
         res.status(500).json({ error: "Server error" });
     }
 }));
@@ -96,13 +104,14 @@ app.post("/api/users", (req, res) => __awaiter(void 0, void 0, void 0, function*
  * /api/users:
  *   get:
  *     summary: Get all users
+ *     tags: [users]
  *     responses:
  *       200:
  *         description: List of users
  */
 app.get("/api/users", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const [rows] = yield db_1.default.query("SELECT * FROM users");
+        const { rows } = yield db_1.default.query("SELECT * FROM users");
         res.json(rows);
     }
     catch (err) {
@@ -114,30 +123,32 @@ app.get("/api/users", (req, res) => __awaiter(void 0, void 0, void 0, function* 
  * @swagger
  * /api/users/{id}:
  *   get:
- *     summary: Get user by ID
+ *     summary: Get users by ID
+ *     tags: [users]
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: integer
+ *         description: users ID
  *     responses:
  *       200:
- *         description: A user object
+ *         description: users object
  *       404:
- *         description: User not found
+ *         description: users not found
  */
 app.get("/api/users/:id", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { id } = req.params;
-        const [rows] = yield db_1.default.query("SELECT * FROM users WHERE id = ?", [id]);
+        const { rows } = yield db_1.default.query("SELECT * FROM users WHERE id = $1", [id]);
         if (rows.length === 0) {
-            return res.status(404).json({ message: "User not found" });
+            return res.status(404).json({ message: "users not found" });
         }
         res.json(rows[0]);
     }
     catch (err) {
-        console.error("❌ Error fetching user by ID:", err);
+        console.error("❌ Error fetching users by ID:", err);
         res.status(500).json({ error: "Server error" });
     }
 }));
@@ -145,7 +156,8 @@ app.get("/api/users/:id", (req, res) => __awaiter(void 0, void 0, void 0, functi
  * @swagger
  * /api/login:
  *   post:
- *     summary: Login user
+ *     summary: Login users
+ *     tags: [users]
  *     requestBody:
  *       required: true
  *       content:
@@ -166,11 +178,11 @@ app.get("/api/users/:id", (req, res) => __awaiter(void 0, void 0, void 0, functi
 app.post("/api/login", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const { email, password } = req.body;
-        const [rows] = yield db_1.default.query("SELECT * FROM users WHERE email = ? AND password = ?", [email, password]);
+        const { rows } = yield db_1.default.query("SELECT * FROM users WHERE email = $1 AND password = $2", [email, password]);
         if (rows.length === 0) {
             return res.status(401).json({ message: "Invalid email or password ❌" });
         }
-        res.status(200).json({ message: "Login successful ✅", user: rows[0] });
+        res.status(200).json({ message: "Login successful ✅", users: rows[0] });
     }
     catch (err) {
         console.error("Error during login:", err);

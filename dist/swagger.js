@@ -9,12 +9,12 @@ const options = {
     definition: {
         openapi: '3.0.0',
         info: {
-            title: 'My API with TypeScript + MySQL',
+            title: 'My API with TypeScript + PostgreSQL',
             version: '1.0.0',
             description: 'API documentation using Swagger UI',
         },
     },
-    apis: ["./src/**/*.ts", "./dist/**/*.js"],
+    apis: ["./src/**/*.ts", "./dist/**/*.js"], // include both TS and compiled JS
 };
 const swaggerSpec = (0, swagger_jsdoc_1.default)(options);
 exports.default = swaggerSpec;
