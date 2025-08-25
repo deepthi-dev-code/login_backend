@@ -79,14 +79,14 @@ app.get("/db-test", async (req: Request, res: Response) => {
  */
 app.post("/api/users", async (req: Request, res: Response) => {
   try {
-    const { username, email, password } = req.body;
+    const { name, email, password } = req.body;
     const result = await pool.query(
-      "INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id",
-      [username, email, password]
+      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id",
+      [name, email, password]
     );
     res.status(201).json({
       message: "users created",
-      users: { id: result.rows[0].id, username, email },
+      users: { id: result.rows[0].id, name, email },
     });
   } catch (err) {
     console.error("❌ Error inserting users:", err);
